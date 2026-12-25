@@ -160,3 +160,34 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
  .days button{min-height:38px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:540px){
+  #month{font-size:clamp(21px,6.8vw,29px);text-align:center}
+  .bar{display:grid;grid-template-columns:1fr auto;column-gap:4px}
+  nav{grid-column:1/-1}
+  .brand{font-size:clamp(17px,5.2vw,22px);letter-spacing:.045em;gap:4px}
+  .mark{width:24px;height:24px;font-size:24px}
+  .search input{font-size:15px}
+  .filters{scrollbar-width:none}
+  .filters::-webkit-scrollbar{display:none}
+  .filters button{padding-inline:12px}
+  .actions{gap:0}
+  #add{padding-inline:9px}
+  .days button[data-idea][data-plan]::before{display:none}
+  .days button[data-idea][data-plan]::after{margin-left:0}
+}
+@media(max-width:388px){
+  #add{padding-inline:8px;font-size:13px}
+  #add i[data-icon]{display:none}
+  .brand{letter-spacing:.025em}
+  .search{gap:6px}
+  .search input{font-size:14px}
+  .filters button{padding-inline:10px}
+}
+@media(max-width:350px){
+  .mark{display:none}
+  #add{padding-inline:6px}
+  .search input::placeholder{font-size:13px}
+  .days{gap:2px}
+  .panel{padding:12px}
+  .headline h1{font-size:29px}
+}
