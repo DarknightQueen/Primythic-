@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Primythic · Layouttest</title>
+<style>
+body{margin:0;background:#202321;color:#eee;font:16px system-ui;text-align:center}
+iframe{border:1px solid #ba9a63;max-width:100%;height:844px;display:block;margin:auto}
+button{margin:8px;background:#efd9ad;color:#161917;border:0;border-radius:6px;padding:8px 14px;cursor:pointer}
+</style>
+<header>Ansicht
+<button>320</button><button>390</button><button>540</button><button>768</button><button>1200</button>
+</header>
+<iframe title="Primythic" src="../" width="390"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+for (const b of document.querySelectorAll('button')) b.onclick=()=>frame.width=Number(b.textContent);
+</script>
+</html>

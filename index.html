@@ -1,32 +1,75 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Primythic</title><style>
-:root{color-scheme:dark;--gold:#d5b46d}*{box-sizing:border-box}body{margin:0;background:#111;color:#eee;font:16px system-ui,sans-serif}header,main{max-width:900px;margin:auto;padding:20px}header{text-align:center;border-bottom:1px solid #413722}h1{letter-spacing:.18em;color:var(--gold);font: bold 32px Georgia;letter-spacing:.16em;margin:12px 0}header p{color:#bca982;font-family:Georgia}input,select,textarea,button{font:inherit;border:1px solid #54472e;border-radius:10px;background:#1b1b1b;color:#eee;padding:12px}input,textarea,select{width:100%}button{cursor:pointer}button.active{background:var(--gold);color:#111}nav{display:flex;gap:8px;overflow:auto;margin:16px 0;padding-bottom:5px}nav button{white-space:nowrap}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}article{border:1px solid #423923;background:#191919;border-radius:14px;overflow:hidden}article section{padding:16px} .art{height:110px;display:grid;place-items:center;font-size:52px;color:var(--gold);background:radial-gradient(ellipse,#45371e,#161616 75%)}small,a{color:var(--gold)}h2{font:24px Georgia;margin:10px 0}p{line-height:1.55}summary{cursor:pointer;color:var(--gold)}.actions{display:flex;justify-content:space-between;align-items:center;gap:8px}dialog{width:min(94%,550px);background:#191919;border:1px solid #675334;border-radius:15px;color:#eee}form{display:grid;gap:10px}footer{text-align:center;color:#aaa;padding:24px;font-size:13px}.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.tools button{font-size:14px}button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}article{scroll-margin-top:16px}</style><header><h1>PRIMYTHIC</h1><p>Ancient Wisdom. Primal Living.</p></header><main><input id="search" placeholder="Wissen entdecken …" aria-label="Suche"><nav id="nav"></nav><div class="actions"><p id="count"></p><button id="add">＋ Neuer Eintrag</button></div><div class="tools"><button id="random">✧ Zufällig entdecken</button><button id="numbers">Numerologie</button><button id="export">Export</button><button id="import">Import</button><input type="file" id="backup" accept=".json,application/json" hidden></div><div id="cards"></div></main><footer>Deine persönliche Wissensbibliothek · Favoriten und eigene Einträge bleiben in diesem Browser. Quellenangaben sind Lesehinweise, nicht einzeln überprüfte Belege.</footer><dialog id="calc"><h2>Deine Lebenszahl</h2><p>Wähle dein Geburtsdatum.</p><input id="birth" type="date"><p id="numberResult" aria-live="polite"></p><small>Symbolische numerologische Deutung, keine wissenschaftliche Vorhersage.</small><p><button id="closeCalc">Schliessen</button></p></dialog><dialog id="editor"><form id="form"><h2>Neuer Wissenseintrag</h2><input name="title" placeholder="Titel" required><select name="cat"><option>Hexerei</option><option>Primal</option><option>Bewusstsein</option><option>Numerologie</option><option>Altes Wissen</option></select><textarea name="body" rows="6" placeholder="Notizen oder Anleitung" required></textarea><input name="source" placeholder="Quelle (optional)"><button type="submit">Speichern</button><button type="button" id="cancel">Abbrechen</button></form></dialog><script>
-const initial=[
-['Hexerei','Rauhnächte','Die zwölf Nächte um den Jahreswechsel sind in verschiedenen mitteleuropäischen Bräuchen mit Räuchern, Orakeln und Schutzvorstellungen verbunden. Die genaue Datierung variiert.','Als moderne Reflexionsübung kannst du jeden Abend einen Gedanken zum vergangenen Jahr notieren.','Manfred Becker-Huberti: Lexikon der Bräuche und Feste'],
-['Hexerei','Schutzzeichen','Historische Schutzzeichen wurden an Häusern und Gegenständen angebracht. Ihre Bedeutung hängt von Ort und Zeit ab.','Zeichne ein persönliches Symbol als Erinnerung an deine Grenzen. Eine übernatürliche Wirkung ist nicht belegt.','Historic England: Apotropaic Marks'],
-['Primal','Aajonus Vonderplanitz','Vonderplanitz propagierte eine Ernährung mit rohen tierischen Lebensmitteln und Honig. Seine gesundheitlichen Behauptungen sind nicht zuverlässig wissenschaftlich bestätigt.','Rohmilch und rohes Fleisch können gefährliche Krankheitserreger enthalten. Pasteurisierung und ausreichendes Erhitzen senken dieses Risiko.','Aajonus Vonderplanitz: We Want to Live; BLV: Lebensmittelsicherheit'],
-['Primal','Fermentation','Bei der Fermentation wandeln Mikroorganismen Bestandteile von Lebensmitteln um.','Für sichere Fermentation sind geeignete Kulturen, Hygiene und erprobte Rezepte wichtig.','BLV: Lebensmittelsicherheit'],
-['Bewusstsein','Luzides Träumen','Beim luziden Träumen erkennt man während des Traums, dass man träumt.','Führe morgens ein Traumtagebuch und notiere Erinnerungen. Vermeide Methoden, die deinen Schlaf stark unterbrechen.','Stephen LaBerge: Lucid Dreaming'],
-['Bewusstsein','Astralreisen','Viele spirituelle Traditionen beschreiben ausserkörperliche Erfahrungen. Eine tatsächliche Trennung des Bewusstseins vom Körper ist nicht belegt.','Eine ruhige Visualisierung kann als Entspannungsübung dienen.','Robert Monroe: Journeys Out of the Body'],
-['Numerologie','Lebenszahl','In einer verbreiteten numerologischen Methode werden die Ziffern des Geburtsdatums addiert und reduziert.','Die Deutung ist eine symbolische Tradition, keine wissenschaftliche Persönlichkeitsdiagnose.','Moderne westliche Numerologie'],
-['Altes Wissen','Prima Materia','In der Alchemie bezeichnet Prima Materia einen gedachten ursprünglichen Stoff.','Der Begriff wurde je nach Autor materiell oder symbolisch interpretiert.','C. G. Jung: Psychologie und Alchemie']
-,["Hexerei","Knotenmagie","In europäischen Überlieferungen wurden Knoten mit Wind, Bindung und Schutz verbunden. In der frühen Neuzeit finden sich Berichte über angeblich verkaufte Windknoten.","Moderne symbolische Übung: Knüpfe drei Knoten in einen Faden und verbinde jeden mit einer persönlichen Absicht.","James George Frazer, The Golden Bough (historische Sammlung, kritisch lesen)"],
-["Hexerei","Wachsguss","Das Giessen von geschmolzenem Material in Wasser ist ein Orakelbrauch zum Jahreswechsel.","Sicherere Variante: Betrachte zufällige Formen in Wolken oder auf Papier und notiere deine Assoziationen.","Mitteleuropäisches Brauchtum; genaue Herkunft regional unterschiedlich"],
-["Hexerei","Runenorakel","Runen waren historische Schriftzeichen. Moderne Runenorakel sind nicht mit einer einheitlich belegten antiken Methode gleichzusetzen.","Wähle ein Zeichen und nutze seine überlieferte Bedeutung als Schreibimpuls.","Tacitus, Germania, Kapitel 10 (beschreibt Losorakel, nicht ausdrücklich Runen)"],
-["Altes Wissen","Hermetik","Hermetische Texte verbinden philosophische, religiöse und kosmologische Vorstellungen aus der Spätantike.","Lies einen Abschnitt und unterscheide symbolische Aussagen von überprüfbaren Behauptungen.","Corpus Hermeticum, Traktat I"],
-["Altes Wissen","Smaragdtafel","Die Smaragdtafel ist ein kurzer alchemistischer Text mit arabischer Überlieferung und späteren lateinischen Fassungen.","Vergleiche die Idee der Entsprechung zwischen verschiedenen Ebenen als philosophische Metapher.","Tabula Smaragdina"],
-["Bewusstsein","Traumtagebuch","Traumerinnerungen lassen sich unmittelbar nach dem Aufwachen schriftlich festhalten.","Notiere Ort, Personen, Gefühle und ungewöhnliche Ereignisse, ohne deinen Schlaf absichtlich zu unterbrechen.","Stephen LaBerge, Lucid Dreaming"],
-["Bewusstsein","Aufmerksamkeit im Raum","Eine Übung zur Wahrnehmung der Umgebung kann helfen, Aufmerksamkeit bewusst zu lenken.","Nimm fünf sichtbare Gegenstände und drei Geräusche wahr. Beende die Übung, falls sie Unwirklichkeitsgefühle verstärkt.","Moderne Achtsamkeitsübung, keine belegte Dimensionsreise"],
-["Primal","Honig bei Aajonus","Aajonus empfahl Honig als Bestandteil seiner Ernährungslehre. Seine besonderen Heilversprechen sind nicht ausreichend belegt.","Honig liefert vor allem Zucker. Er ist kein Ersatz für medizinische Behandlung.","Aajonus Vonderplanitz, The Recipe for Living Without Disease"],
-["Primal","Rohmilch und Wärme","Aajonus bevorzugte unverarbeitete Milch. Pasteurisierung reduziert Krankheitserreger, ohne den Grossteil der Nährstoffe zu zerstören.","Rohmilch kann auch bei guter Stallhygiene Krankheitserreger enthalten.","Aajonus Vonderplanitz, We Want to Live; BLV, Rohmilch"],
-["Numerologie","Meisterzahlen","In manchen modernen numerologischen Schulen werden 11, 22 und 33 nicht weiter reduziert.","Die Regeln unterscheiden sich je nach Schule. Nutze die Deutung als symbolische Reflexion.","Moderne westliche Numerologie"],
-["Numerologie","Persönliches Jahr","Eine verbreitete Methode addiert Geburtstag, Geburtsmonat und Ziffern des betrachteten Kalenderjahres und reduziert die Summe.","Beispiel: 7 + 6 + 2 + 0 + 2 + 6 = 23, reduziert zu 5.","Moderne westliche Numerologie"],
-["Altes Wissen","Stoische Abendreflexion","Die tägliche Selbstprüfung findet sich in antiken philosophischen Traditionen.","Frage dich abends, was du gut gemacht hast und was du morgen anders machen möchtest.","Seneca, De ira, Buch III, Kapitel 36"]
-].map((a,i)=>({id:'seed'+i,cat:a[0],title:a[1],body:a[2]+'\n\n'+a[3],source:a[4]}));
-const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};let own=load('primythic-own',[]),fav=load('primythic-fav',[]),category='Alles';const $=id=>document.getElementById(id),cats=['Alles','Hexerei','Primal','Bewusstsein','Numerologie','Altes Wissen','Favoriten'];const symbols={'Hexerei':'☾','Primal':'❋','Bewusstsein':'✧','Numerologie':'Ⅲ','Altes Wissen':'◇'};function el(tag,t){let e=document.createElement(tag);if(t!==undefined)e.textContent=t;return e}function render(){ $('nav').replaceChildren();cats.forEach(c=>{let b=el('button',c);b.className=c===category?'active':'';b.onclick=()=>{category=c;render()};$('nav').append(b)});let q=$('search').value.toLowerCase();let list=[...own,...initial].filter(x=>(category==='Alles'||category===x.cat||(category==='Favoriten'&&fav.includes(x.id)))&&[x.title,x.body,x.cat,x.source].join(' ').toLowerCase().includes(q));$('count').textContent=list.length+' Einträge';$('cards').replaceChildren();list.forEach(x=>{let a=el('article'),art=el('div',symbols[x.cat]||'✧');art.className='art';let s=el('section'),d=el('details'),p=el('p',x.body);p.style.whiteSpace='pre-wrap';d.append(el('summary','Weiterlesen'),p,el('small','Quelle: '+(x.source||'Eigene Notiz')));let b=el('button',fav.includes(x.id)?'★':'☆');b.setAttribute('aria-label','Favorit umschalten');b.onclick=()=>{fav=fav.includes(x.id)?fav.filter(y=>y!==x.id):[...fav,x.id];localStorage.setItem('primythic-fav',JSON.stringify(fav));render()};let row=el('div');row.className='actions';row.append(el('small',x.cat),b);s.append(row,el('h2',x.title),d);a.append(art,s);$('cards').append(a)});if(!list.length)$('cards').append(el('p','Keine passenden Einträge.'))} $('search').oninput=render;$('add').onclick=()=>$('editor').showModal();$('cancel').onclick=()=>$('editor').close();$('form').onsubmit=e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));own.unshift({...data,id:Date.now().toString()});localStorage.setItem('primythic-own',JSON.stringify(own));e.target.reset();$('editor').close();category='Alles';$('search').value='';render()};render();
-
-$('random').onclick=()=>{category='Alles';$('search').value='';render();let a=[...$('cards').querySelectorAll('article')];if(a.length){let pick=a[Math.floor(Math.random()*a.length)];pick.querySelector('details').open=true;pick.scrollIntoView({behavior:'smooth',block:'center'})}};
-$('numbers').onclick=()=>$('calc').showModal();$('closeCalc').onclick=()=>$('calc').close();
-$('birth').oninput=()=>{let v=$('birth').value;if(!v){$('numberResult').textContent='';return}let n=[...v.replace(/\D/g,'')].reduce((a,b)=>a+Number(b),0);while(n>9&&![11,22,33].includes(n))n=[...String(n)].reduce((a,b)=>a+Number(b),0);let meanings={1:'Eigenständigkeit',2:'Zusammenarbeit',3:'Kreativität',4:'Struktur',5:'Freiheit',6:'Verantwortung',7:'Erkenntnis',8:'Gestaltungskraft',9:'Mitgefühl',11:'Inspiration',22:'Aufbau',33:'Fürsorge'};$('numberResult').textContent='Lebenszahl '+n+' · '+(meanings[n]||'')};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,own,fav},null,2)],{type:'application/json'});let url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='primythic-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('import').onclick=()=>$('backup').click();$('backup').onchange=async()=>{try{let file=$('backup').files[0];if(!file)return;let data=JSON.parse(await file.text());if(data.version!==1||!Array.isArray(data.own)||!Array.isArray(data.fav)||!data.own.every(x=>x&&['id','title','cat','body','source'].every(k=>typeof x[k]==='string')&&cats.slice(1,-1).includes(x.cat))||!data.fav.every(x=>typeof x==='string'))throw Error('Ungültige Datei');let merged=new Map(own.map(x=>[x.id,x]));data.own.forEach(x=>{if(!merged.has(x.id))merged.set(x.id,x)});own=[...merged.values()];fav=[...new Set([...fav,...data.fav])];localStorage.setItem('primythic-own',JSON.stringify(own));localStorage.setItem('primythic-fav',JSON.stringify(fav));render();alert('Bibliothek ergänzt.')}catch(e){alert('Import fehlgeschlagen: '+e.message)}finally{$('backup').value=''}};
-</script></html>
+<!doctype html>
+<html lang="de-CH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <meta name="description" content="Primythic. Deine persönliche Bibliothek für Hexerei, Primal, Bewusstsein, Numerologie und altes Wissen.">
+  <title>Primythic</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="entries.js"></script>
+  <script defer src="library.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="shell bar">
+      <a class="brand" href="#entdecken"><span class="mark" aria-hidden="true">✧</span>Primythic</a>
+      <nav aria-label="Hauptnavigation">
+        <a href="#entdecken" data-view="entdecken"><i data-icon="compass"></i>Entdecken</a>
+        <a href="#sammlungen" data-view="sammlungen"><i data-icon="folder"></i>Sammlungen</a>
+        <a href="#kalender" data-view="kalender"><i data-icon="calendar"></i>Kalender</a>
+      </nav>
+      <div class="actions">
+        <button id="settings" class="icon" aria-label="Werkzeuge und Sicherung" title="Werkzeuge und Sicherung"><i data-icon="settings"></i></button>
+        <button id="add" class="primary"><i data-icon="plus"></i>Neuer Eintrag</button>
+      </div>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="entdecken">
+      <div class="hero">
+        <h1>Wissen entdecken</h1>
+        <div class="search">
+          <i data-icon="search"></i>
+          <input type="search" id="search" autocomplete="off" aria-label="Bibliothek durchsuchen" placeholder="Rituale, Themen, Quellen …">
+          <button id="random" class="icon" title="Zufällig entdecken" aria-label="Zufälligen Treffer öffnen"><i data-icon="shuffle"></i></button>
+        </div>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Themen"></div>
+      <div class="row count">
+        <span id="count" aria-live="polite"></span>
+        <button id="mine" class="plain" aria-pressed="false"><i data-icon="book"></i>Eigene Einträge</button>
+      </div>
+      <div id="cards" class="grid"></div>
+    </section>
+    <section id="sammlungen" hidden>
+      <div class="row headline"><h1>Sammlungen</h1><button id="create"><i data-icon="plus"></i>Neu</button></div>
+      <div id="folders"></div>
+    </section>
+    <section id="kalender" hidden>
+      <div class="row headline"><h1>Ritualkalender</h1><button id="today">Heute</button></div>
+      <div class="calendar">
+        <div class="panel">
+          <div class="row">
+            <button id="prev" class="icon" aria-label="Vorheriger Monat"><i data-icon="left"></i></button>
+            <h2 id="month" aria-live="polite"></h2>
+            <button id="next" class="icon" aria-label="Nächster Monat"><i data-icon="right"></i></button>
+          </div>
+          <div class="days weekdays" aria-hidden="true"><span>Mo</span><span>Di</span><span>Mi</span><span>Do</span><span>Fr</span><span>Sa</span><span>So</span></div>
+          <div id="dates" class="days"></div>
+        </div>
+        <div id="agenda" class="panel"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell">Notizen, Favoriten, Sammlungen und Termine bleiben in diesem Browser. <button class="plain" id="backupLink">Sicherung erstellen</button></footer>
+  <dialog id="modal" aria-labelledby="modalTitle">
+    <div class="row modalHead"><h2 id="modalTitle"></h2><button id="close" class="icon" aria-label="Schliessen"><i data-icon="close"></i></button></div>
+    <div id="content"></div>
+  </dialog>
+  <input type="file" accept=".json,application/json" id="backup" hidden>
+  <div id="status" role="status"></div>
+  <noscript>Bitte aktiviere JavaScript, um die Bibliothek zu nutzen.</noscript>
+</body>
+</html>
