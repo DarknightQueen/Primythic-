@@ -432,7 +432,7 @@ $('backup').onchange=async()=>{
 function render() {
   renderCards();renderFolders();renderCalendar();
 }
-const views=['entdecken','sammlungen','kalender'];
+const views=['kompass','entdecken','sammlungen','kalender'];
 function view() {
   const hash=location.hash.slice(1);
   const current=views.includes(hash)?hash:'entdecken';

@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {animal,relation,cycle,rank}=vm.runInNewContext(['library.js','kompass.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n'));
+assert.equal(animal('2026-02-16'),5);
+assert.equal(animal('2026-02-17'),6);
+assert.equal(relation(10,4),'Gegenzeichen');
+assert.equal(relation(10,6),'Freundeszeichen');
+const b='1994-05-12';
+const d=rank(b,'1996-03-13','2027-01-01','2027-12-31','Hochzeit',true,false);
+assert.equal(d.length,8);assert(d.every(x=>[0,6].includes(new Date(x.d).getUTCDay())&&x.score<=5));
+assert.equal(rank(b,'','2024-05-01','2024-06-01','Unternehmen gründen',false,true).length,0);
+console.log('OK',d[0],cycle(b,'2026-12-25'));

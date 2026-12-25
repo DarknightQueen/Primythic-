@@ -1,0 +1,23 @@
+#kompass{max-width:900px;margin:auto}
+#kompass .headline{margin-bottom:8px}
+#modes{margin:20px 0;flex-wrap:wrap}
+#reading{display:grid;gap:14px}
+#reading .panel{display:grid;gap:12px;min-width:0}
+#reading .sky{background:linear-gradient(90deg,#090d0dfc,#121512ce 54%,#12151238),url(assets/valley.webp) 75% 35%/cover;padding:clamp(18px,4vw,40px)}
+.sky p{max-width:75%;line-height:1.6;text-shadow:0 1px 4px black}
+#reading .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}
+.metrics div{background:#222520;border-radius:10px;text-align:center;padding:12px 4px}
+.metrics strong{font:700 34px var(--serif);display:block;color:var(--gold)}
+#reading .row{flex-wrap:wrap}
+#reading .row label{flex:1;min-width:min(155px,100%)}
+#reading a{color:var(--gold);text-decoration:underline}
+#reading .hint,.note{line-height:1.6}
+#reading summary{color:var(--gold);cursor:pointer}
+#reading details p,.note{margin-top:14px}
+#reading input[type=date],#content input[type=date]{min-height:46px;max-width:100%;display:block}
+#reading .datebar{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;align-items:center;gap:6px}
+#reading .datebar button{padding:6px}
+#reading .datebar input{padding:7px}
+#reading .check{display:flex}
+@media(max-width:1100px){.bar{flex-wrap:wrap;padding-top:12px;gap:6px}nav{order:3;width:100%;min-height:48px;justify-content:space-between;gap:0}}
+@media(max-width:620px){nav a i[data-icon]{display:none}nav{font-size:clamp(11px,3.3vw,14px)}.sky p{max-width:100%}#reading .sky{background-position:85% 30%}#reading .metrics{grid-template-columns:repeat(3,1fr)}.metrics .hint{font-size:12px}#modes button{font-size:13px;padding:6px 10px}#reading h2{font-size:29px}}

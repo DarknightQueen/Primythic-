@@ -10,6 +10,8 @@
   <script defer src="entries.js"></script>
   <script defer src="library.js"></script>
   <script defer src="app.js"></script>
+  <script defer src="kompass.js"></script>
+  <link rel="stylesheet" href="kompass.css">
 </head>
 <body>
   <header>
@@ -17,6 +19,7 @@
       <a class="brand" href="#entdecken"><span class="mark" aria-hidden="true">✧</span>Primythic</a>
       <nav aria-label="Hauptnavigation">
         <a href="#entdecken" data-view="entdecken"><i data-icon="compass"></i>Entdecken</a>
+        <a href="#kompass" data-view="kompass"><i data-icon="star"></i>Kompass</a>
         <a href="#sammlungen" data-view="sammlungen"><i data-icon="folder"></i>Sammlungen</a>
         <a href="#kalender" data-view="kalender"><i data-icon="calendar"></i>Kalender</a>
       </nav>
@@ -27,6 +30,12 @@
     </div>
   </header>
   <main class="shell">
+    <section id="kompass" hidden>
+      <div class="headline row"><h1>Mein Kompass</h1><button id="profile">Profil</button></div>
+      <p class="hint" id="signature"></p>
+      <div class="filters" id="modes"></div><div id="reading"></div>
+      <p class="hint note">Symbolische Deutungen nach eigenen Primythic Regeln. Sie sagen weder Erfolg noch Konflikte voraus. Nutze bei wichtigen Entscheidungen auch praktische Kriterien.</p>
+    </section>
     <section id="entdecken">
       <div class="hero">
         <h1>Wissen entdecken</h1>
