@@ -21,3 +21,4 @@
 #reading .check{display:flex}
 @media(max-width:1100px){.bar{flex-wrap:wrap;padding-top:12px;gap:6px}nav{order:3;width:100%;min-height:48px;justify-content:space-between;gap:0}}
 @media(max-width:620px){nav a i[data-icon]{display:none}nav{font-size:clamp(11px,3.3vw,14px)}.sky p{max-width:100%}#reading .sky{background-position:85% 30%}#reading .metrics{grid-template-columns:repeat(3,1fr)}.metrics .hint{font-size:12px}#modes button{font-size:13px;padding:6px 10px}#reading h2{font-size:29px}}
+#reading .panel,#reading .stack{min-width:0;overflow-wrap:anywhere}#reading select{max-width:100%;min-width:0}

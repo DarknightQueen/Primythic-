@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {animal,relation,cycle,rank}=vm.runInNewContext(['library.js','kompass.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n'));
+const {animal,relation,cycle,rank,compareDates,letters,sun}=vm.runInNewContext(['library.js','kompass.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n'));
 assert.equal(animal('2026-02-16'),5);
 assert.equal(animal('2026-02-17'),6);
 assert.equal(relation(10,4),'Gegenzeichen');
@@ -9,3 +9,8 @@ const d=rank(b,'1996-03-13','2027-01-01','2027-12-31','Hochzeit',true,false);
 assert.equal(d.length,8);assert(d.every(x=>[0,6].includes(new Date(x.d).getUTCDay())&&x.score<=5));
 assert.equal(rank(b,'','2024-05-01','2024-06-01','Unternehmen gründen',false,true).length,0);
 console.log('OK',d[0],cycle(b,'2026-12-25'));
+assert.deepEqual([...letters('Áb c')],[6,1,5]);
+assert.equal(sun('2020-12-25'),0);
+assert.equal(sun('2020-03-21'),3);
+assert.equal(compareDates(b,b).total,3);
+assert.equal(compareDates('2000-01-04','2000-01-08').pair,'7/11');

@@ -27,7 +27,7 @@ const meanings=[
  ['Abschluss','Bring etwas Begonnenes zu Ende. Was möchtest du danach nicht wieder aufnehmen?','Bordeaux, lange Schnitte und Vintage Accessoires','Restaurierter Klassiker']
 ];
 const title=n=>({11:'Intuition',22:'Aufbau',33:'Begleitung'})[n]||meanings[root(n)-1][0];
-const aims={'Hochzeit':[6,2],'Unternehmen gründen':[1,8],'Projekt starten':[1,3],'Umzug':[5,4],'Vorstellungsgespräch':[3,8],'Kreative Arbeit':[3,5],'Lernen und Forschen':[7,4]};
+const aims={'Erstes Date':[2,6],'Vertrag unterzeichnen':[4,8],'Aussprache':[2,3],'Hochzeit':[6,2],'Unternehmen gründen':[1,8],'Projekt starten':[1,3],'Umzug':[5,4],'Vorstellungsgespräch':[3,8],'Kreative Arbeit':[3,5],'Lernen und Forschen':[7,4]};
 function rank(b,other,start,end,goal,weekend,skip){
  const wanted=aims[goal],people=[b,...(other?[other]:[])],signs=people.map(animal),list=[];
  const date=dateAtNoon(start);
@@ -42,7 +42,27 @@ function rank(b,other,start,end,goal,weekend,skip){
  }
  return list.sort((a,b)=>b.score-a.score||a.d.localeCompare(b.d)).slice(0,8);
 }
-if(typeof document==='undefined')return {cycle,rank,animal,relation,reduce};
+function sun(d){
+ const md=Number(d.slice(5).replace('-',''));
+ return [120,219,321,420,521,621,723,823,923,1023,1122,1222].filter(x=>md>=x).length%12;
+}
+function compareDates(a,b){
+ const x=lifeNumber(a).number,y=lifeNumber(b).number;
+ const pair=[x,y].sort((a,b)=>a-b).join('/');
+ const r=relation(animal(a),animal(b));
+ const points=[x===y||pair==='7/11',r==='Gleiches Zeichen'||r==='Freundeszeichen',sun(a)%4===sun(b)%4];
+ return {x,y,r,pair,points,total:points.filter(Boolean).length};
+}
+function letters(s){
+ const chars=s.normalize('NFD').toUpperCase().replace(/[^A-Z]/g,'');
+ let v=0,c=0;
+ for(const ch of chars){
+  const n=root(ch.charCodeAt(0)-64);
+  if('AEIOU'.includes(ch))v+=n;else c+=n;
+ }
+ return [v+c,v,c];
+}
+if(typeof document==='undefined')return {cycle,rank,animal,relation,reduce,compareDates,letters,sun};
 const today=()=>dateKey(new Date());
 const key='primythic-birthday';
 let birth='',focus=today(),mode='Tagesblick';
@@ -86,6 +106,7 @@ function daily(){
  const {y,m,t,u}=cycle(birth,focus),z=animal(focus);
  const sky=box(el('span','category',dateLabel(focus,{weekday:'long',day:'numeric',month:'long'})),el('h2','',t+' · '+title(t)),el('p','',meanings[root(t)-1][1]));
  sky.classList.add('sky');
+ if(['11','29','28'].includes(focus.slice(-2)))sky.append(button(focus.endsWith('28')?'GG33 · Die 28 und Geld':'GG33 · Reisen und Auftritte',()=>{mode='GG33';renderCompass()}));
  const stats=el('div','metrics');
  for(const [label,n] of [['Dein Jahr',y],['Dein Monat',m],['Dein Tag',t],['Weltjahr',reduce(sum(focus.slice(0,4)))],['Weltmonat',reduce(sum(focus.slice(0,7)))],['Welttag',u]]){
   const tile=el('div');tile.append(el('strong','',String(n)),hint(label));stats.append(tile);
@@ -161,7 +182,81 @@ function finder(){
  form.oninput=update;form.onsubmit=e=>{e.preventDefault();search()};update();
  box(el('h3','','Termin finden'),form);area.append(results);search();
 }
-const modes={'Tagesblick':daily,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
+const circleKey='primythic-circle';
+let people=[],selected='';
+try{people=JSON.parse(localStorage.getItem(circleKey)||'[]').filter(p=>p&&typeof p.name==='string'&&typeof p.d==='string'&&validBirth(p.d))}catch{}
+function saveCircle(next){
+ try{localStorage.setItem(circleKey,JSON.stringify(next))}catch{return notice('Lokales Speichern ist blockiert.')}
+ people=next;renderCompass();
+}
+function circle(){
+ const name=input('Spitzname','text'),date=input('Geburtsdatum');
+ name.control.maxLength=30;date.control.max=today();
+ box(el('h2','','Mein Kreis'),hint('Nur in diesem Browser gespeichert. Die Profile sind in der Sicherung nicht enthalten.'),row(name,date),button('Zum Kreis hinzufügen',()=>{
+  const alias=name.control.value.trim(),d=date.control.value;
+  if(!alias||!validBirth(d))return notice('Bitte Spitzname und gültigen Geburtstag eingeben.');
+  if(people.some(p=>p.name===alias&&p.d===d))return notice('Profil bereits vorhanden.');
+  saveCircle([...people,{name:alias,d}]);
+ },'primary'));
+ if(people.length)box(hint('Sortiert nach gemeinsamen Merkmalen mit dir. Tippe auf Vergleichen für die Erklärung.'));
+ for(const {p,m} of people.map(p=>({p,m:compareDates(birth,p.d)})).sort((a,b)=>b.m.total-a.m.total)){
+  box(el('h3','',p.name),hint(dateLabel(p.d)+' · '+m.total+' von 3 · '+m.r),row(button('Vergleichen',()=>{selected=p.d;mode='Matcher';renderCompass()}),button('Entfernen',()=>{if(confirm('Profil entfernen?'))saveCircle(people.filter(q=>q!==p))})));
+ }
+}
+function matcher(){
+ const out=el('div','panel');
+ function field(label,value){
+  const date=input(label,'date',value),list=el('select');
+  list.setAttribute('aria-label',label+' auswählen');
+  list.append(new Option('Freies Datum',''),new Option('Mein Profil',birth));
+  for(const p of people)list.append(new Option(p.name,p.d));
+  for(const [,name,d] of brands)list.append(new Option(name,d));
+  list.value=value;
+  list.onchange=()=>{date.control.value=list.value;update()};
+  date.control.oninput=()=>{list.value='';update()};
+  const wrap=el('div','stack');wrap.append(list,date);wrap.control=date.control;return wrap;
+
+ }
+ const a=field('Erstes Datum',birth),b=field('Zweites Datum',selected);
+ selected='';
+ function update(){
+  const l=a.control.value,r=b.control.value;
+  out.replaceChildren();
+  if(![l,r].every(d=>validDate(d)&&d>='1800-01-01'&&d<'4000'))return out.append(hint('Wähle zwei Daten, Profile oder Marken aus.'));
+  const m=compareDates(l,r),signs='Steinbock Wassermann Fische Widder Stier Zwillinge Krebs Löwe Jungfrau Waage Skorpion Schütze'.split(' ');
+  const western=d=>signs[sun(d)]+' · '+['Erde','Luft','Wasser','Feuer'][sun(d)%4];
+  out.append(el('h2','',m.total+' von 3 Treffern'));
+  const rows=[
+   ['Lebenszahl',m.x+' und '+m.y,m.pair==='7/11'?'Seelenpaar laut GG33':m.pair==='1/9'?'Gegensatz laut GG33':m.x===m.y?'Gleiche Zahl':'Verschiedene Zahlen'],
+   ['Chinesisches Jahr',[l,r].map(d=>animals[animal(d)]||'?').join(' und '),m.r],
+   ['Sonnenzeichen',western(l)+' / '+western(r),m.points[2]?'Gleiches Element':'Verschiedene Elemente']
+  ];
+  rows.forEach(([name,values,reason],i)=>out.append(el('strong','gold',name+' · '+Number(m.points[i])+'/1'),el('p','',values),hint(reason)));
+  out.append(hint('Primythic vergibt je einen Punkt für gleiche Lebenszahlen oder 7 und 11, gleiche oder befreundete Tierzeichen und gleiche Elemente. Feste Grenzen der Sonnenzeichen sind an Übergangstagen ungenau. Die Punkte sagen nichts über die Qualität einer Beziehung aus.'));
+ }
+ box(el('h2','','Kompatibilität'),a,b);area.append(out);update();
+}
+function names(){
+ const name=input('Person, Marke oder Ort','text'),out=el('div','stack');
+ name.control.maxLength=100;
+ name.control.oninput=()=>{
+  const nums=letters(name.control.value);out.replaceChildren();
+  if(!nums[0])return out.append(hint('Gib einen Namen mit lateinischen Buchstaben ein.'));
+  nums.forEach((n,i)=>out.append(el('strong','gold',['Ausdruck','Seelenwunsch','Persönlichkeit'][i]),el('p','',n?n+' → '+reduce(n)+' · '+title(reduce(n)):'Keine passenden Buchstaben')));
+  out.append(hint('Deine Lebenszahl '+lifeNumber(birth).number+' · Namenszahl '+reduce(nums[0])));
+ };
+ box(el('h2','','Namensanalyse'),name,out,hint('A bis I zählen von 1 bis 9, dann beginnt die Reihe erneut. Akzente entfallen. Alle Buchstaben ergeben den Ausdruck, AEIOU den Seelenwunsch und die übrigen Buchstaben die Persönlichkeit. 11, 22 und 33 bleiben erhalten.'));
+}
+function sources(){
+ box(el('h2','','GG33 im Gespräch'),hint('Numerologische Deutungen von Gary Grinberg im Interview mit Jack Neel. Die Wertung im Matcher stammt von Primythic.'));
+ box(el('h3','','11. und 29. · Reisen und Auftritte'),el('p','','Grinberg meidet diese Flugtage und verbindet sie zugleich mit Podcasts und öffentlicher Wirkung. Ein erhöhtes Flugrisiko ist dafür nicht belegt. Nutze für Reiseentscheidungen aktuelle Hinweise deiner Airline.'));
+ box(el('h3','','Zahlenpaare'),el('p','','7 und 11 gelten bei ihm als Seelenpaar, 1 und 9 als Gegensätze. Daraus lässt sich keine Feindschaft ableiten.'));
+ box(el('h3','','28 · Wohlstand'),el('p','','Grinberg verbindet die 28 mit Geld. Ein Gründungsdatum garantiert keinen wirtschaftlichen Erfolg.'));
+ for(const [label,url] of [['Interview mit Jack Neel','https://rosetta.to/u/jackneel/nothing-is-random-numerologist-exposes-hidden-code-elites-use-to-gain-power-gary'],['Flugsicherheit bei der IATA','https://www.iata.org/en/publications/safety-report/executive-summary'],['CUE im Schweizer App Store','https://apps.apple.com/ch/app/cue-numerology-astrology/id6499107303']]){
+  const link=el('a','gold',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';box(link);
+ }
+}
+const modes={'Tagesblick':daily,'Matcher':matcher,'Mein Kreis':circle,'Namen':names,'GG33':sources,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
 function renderCompass(){
  area.replaceChildren();$('modes').replaceChildren();
  if(!validBirth(birth)){
