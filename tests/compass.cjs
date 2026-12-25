@@ -14,3 +14,8 @@ assert.equal(sun('2020-12-25'),0);
 assert.equal(sun('2020-03-21'),3);
 assert.equal(compareDates(b,b).total,3);
 assert.equal(compareDates('2000-01-04','2000-01-08').pair,'7/11');
+const feb=rank(b,'1996-03-13','2028-02-01','2028-02-29','Hochzeit',false,false,true);
+assert.equal(feb.length,29);
+assert(feb.every((x,i)=>!i||feb[i-1].score>=x.score));
+assert(feb.filter(x=>x.score>=4).every(x=>x.days.every(n=>[2,6].includes(1+(n-1)%9))));
+assert.equal(rank(b,'','2027-01-01','2027-01-31','Projekt starten',true,false,true).length,10);

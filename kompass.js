@@ -28,7 +28,7 @@ const meanings=[
 ];
 const title=n=>({11:'Intuition',22:'Aufbau',33:'Begleitung'})[n]||meanings[root(n)-1][0];
 const aims={'Erstes Date':[2,6],'Vertrag unterzeichnen':[4,8],'Aussprache':[2,3],'Hochzeit':[6,2],'Unternehmen gründen':[1,8],'Projekt starten':[1,3],'Umzug':[5,4],'Vorstellungsgespräch':[3,8],'Kreative Arbeit':[3,5],'Lernen und Forschen':[7,4]};
-function rank(b,other,start,end,goal,weekend,skip){
+function rank(b,other,start,end,goal,weekend,skip,full=false){
  const wanted=aims[goal],people=[b,...(other?[other]:[])],signs=people.map(animal),list=[];
  const date=dateAtNoon(start);
  for(let i=0;i<366;i++,date.setDate(date.getDate()+1)){
@@ -40,7 +40,7 @@ function rank(b,other,start,end,goal,weekend,skip){
   const score=days.reduce((s,n)=>s+points(n),0)+(points(u)?1:0);
   list.push({d,score,days,u});
  }
- return list.sort((a,b)=>b.score-a.score||a.d.localeCompare(b.d)).slice(0,8);
+ return list.sort((a,b)=>b.score-a.score||a.d.localeCompare(b.d)).slice(0,full?list.length:8);
 }
 function sun(d){
  const md=Number(d.slice(5).replace('-',''));
@@ -105,7 +105,7 @@ function daily(){
  bar.className='datebar';area.append(bar);
  const {y,m,t,u}=cycle(birth,focus),z=animal(focus);
  const sky=box(el('span','category',dateLabel(focus,{weekday:'long',day:'numeric',month:'long'})),el('h2','',t+' · '+title(t)),el('p','',meanings[root(t)-1][1]));
- sky.classList.add('sky');
+ sky.classList.add('sky');sky.append(row(button('Monat',()=>goDay(focus,'Monat')),button('Journal',()=>goDay(focus,'Journal'))));
  if(['11','29','28'].includes(focus.slice(-2)))sky.append(button(focus.endsWith('28')?'GG33 · Die 28 und Geld':'GG33 · Reisen und Auftritte',()=>{mode='GG33';renderCompass()}));
  const stats=el('div','metrics');
  for(const [label,n] of [['Dein Jahr',y],['Dein Monat',m],['Dein Tag',t],['Weltjahr',reduce(sum(focus.slice(0,4)))],['Weltmonat',reduce(sum(focus.slice(0,7)))],['Welttag',u]]){
@@ -256,7 +256,94 @@ function sources(){
   const link=el('a','gold',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';box(link);
  }
 }
-const modes={'Tagesblick':daily,'Matcher':matcher,'Mein Kreis':circle,'Namen':names,'GG33':sources,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
+let goalName='Projekt starten',partnerDate='',onlyWeekend=false;
+const journalId=d=>'journal:'+d;
+const entryFor=d=>state.own.find(x=>x.id===journalId(d));
+function goDay(d,target){
+ focus=d;mode=target;renderCompass();
+ area.scrollIntoView({block:'start'});
+}
+function monthly(){
+ const grid=monthGrid(focus),dates=grid.filter(Boolean);
+ const move=n=>{
+  const d=shiftedMonth(focus,n);
+  if(d>='1800-01-01'&&d<'4000'){focus=d;renderCompass()}
+ };
+ const prev=iconButton('Voriger Monat',()=>move(-1),'left'),next=iconButton('Nächster Monat',()=>move(1),'right');
+ prev.disabled=focus.startsWith('1800-01');next.disabled=focus.startsWith('3999-12');
+ const goal=el('select'),other=el('select'),week=check('Nur Wochenenden',onlyWeekend);
+ goal.setAttribute('aria-label','Vorhaben');other.setAttribute('aria-label','Mit wem planen');
+ for(const k of Object.keys(aims))goal.append(new Option(k,k));
+ goal.value=goalName;
+ other.append(new Option('Für mich',''));
+ for(const p of people)other.append(new Option(p.name,p.d));
+ if(!people.some(p=>p.d===partnerDate))partnerDate='';
+ other.value=partnerDate;
+ const board=el('div','orbit'),detail=el('div','stack'),best=el('div','stack');
+ box(row(prev,el('strong','gold',dateLabel(focus,{month:'long',year:'numeric'})),next),goal,other,week,board,
+ hint('Oben steht das Datum, darunter deine Tageszahl. Gold markiert passende Tage. Ein Punkt steht für einen Journaleintrag.'),detail);
+ box(el('h3','','Passende Tage im Monat'),best);
+ if(!people.length)box(hint('Für gemeinsame Vorschläge kannst du eine Person in deinem Kreis speichern.'),button('Mein Kreis',()=>goDay(focus,'Mein Kreis')));
+ function drawMonth(){
+  goalName=goal.value;partnerDate=other.value;onlyWeekend=week.control.checked;
+  const list=rank(birth,partnerDate,dates[0],dates[dates.length-1],goalName,onlyWeekend,false,true);
+  const hits=list.filter(x=>x.score>=(partnerDate?4:2));
+  board.replaceChildren();best.replaceChildren();detail.replaceChildren();
+  for(const day of ['Mo','Di','Mi','Do','Fr','Sa','So'])board.append(el('span','',day));
+  for(const d of grid){
+   if(!d){board.append(el('span'));continue}
+   const n=cycle(birth,d).t,hit=hits.some(x=>x.d===d),saved=!!entryFor(d);
+   const cell=button(String(Number(d.slice(-2))),()=>{focus=d;drawMonth()},hit?'aligned':'');
+   cell.append(el('small','',String(n)));
+   if(saved)cell.classList.add('logged');
+   cell.setAttribute('aria-label',dateLabel(d)+', Tageszahl '+n+(hit?', passend':'')+(saved?', Journal':''));
+   pressed(cell,d===focus);board.append(cell);
+  }
+  const nums=[birth,...(partnerDate?[partnerDate]:[])].map(b=>cycle(b,focus).t);
+  detail.append(el('strong','',dateLabel(focus)),hint(nums.map(n=>n+' · '+title(n)).join(' / ')),
+   row(button('Tagesblick',()=>goDay(focus,'Tagesblick')),button(entryFor(focus)?'Eintrag lesen':'Ins Journal',()=>goDay(focus,'Journal')),button('Heute',()=>goDay(today(),'Monat'))));
+  best.append(hint('Zielzahlen '+aims[goalName].join(' und ')+'. '+(partnerDate?'Beide Tageszahlen müssen passen.':'Deine Tageszahl muss passen.')+' Meisterzahlen zählen mit ihrer Grundzahl. Passende Welttage stehen zuerst.'));
+  if(!hits.length)best.append(hint('Keine Treffer. Versuche einen anderen Anlass oder Monat.'));
+  for(const x of hits)best.append(button(dateLabel(x.d,{weekday:'short',day:'numeric',month:'short'})+' · '+x.days.join(' & ')+' · Welt '+x.u,()=>goDay(x.d,'Tagesblick')));
+ }
+ goal.onchange=other.onchange=week.control.onchange=drawMonth;drawMonth();
+}
+function journal(){
+ const date=input('Datum','date',focus);
+ date.control.onchange=()=>{if(date.control.checkValidity()&&validDate(date.control.value))goDay(date.control.value,'Journal')};
+ const n=cycle(birth,focus).t;
+ const prompts=['Was hast du heute zum ersten Mal ausprobiert?','Wann hast du dich verstanden gefühlt?','Welche Idee möchtest du festhalten?','Was hat dir heute Struktur gegeben?','Was lief anders als erwartet?','Wem hast du heute etwas Gutes getan?','Welche Frage lässt dich nicht los?','Was war dir deine Zeit wert?','Was kannst du jetzt loslassen?'];
+ const current=entryFor(focus);
+ function write(){
+  const d=focus,id=journalId(d);
+  const [form,submit]=formFor(({body})=>{
+   if(!body.trim())return error('Schreibe zuerst einen Gedanken auf.');
+   const item=current?{...current,body:body.trim()}:{id,title:'Journal · '+dateLabel(d),cat:'Numerologie',body:body.trim(),source:'Eigenes Journal'};
+   const own=current?state.own.map(x=>x.id===id?item:x):[item,...state.own];
+   if(save({...state,own},'Journal gespeichert')){modal.close();renderCompass()}
+  });
+  form.append(field('Deine Gedanken','body',current?.body||'','textarea',true),submit);
+  show(dateLabel(d),form);
+ }
+ const panel=box(date,el('h2','',n+' · '+title(n)),el('p','',prompts[root(n)-1]));
+ if(current){const body=el('p','',current.body);body.style.whiteSpace='pre-wrap';panel.append(body)}
+ panel.append(row(button(current?'Bearbeiten':'Gedanken festhalten',write,'primary'),button('Zum Monat',()=>goDay(focus,'Monat'))),hint('Lokal gespeichert, unter Entdecken sichtbar und in deiner Sicherung enthalten. Dort kannst du Einträge auch löschen.'));
+ const history=state.own.filter(x=>/^journal:\d{4}-\d{2}-\d{2}$/.test(x.id)&&validDate(x.id.slice(8))&&x.id.slice(8)>='1800-01-01'&&x.id.slice(8)<'4000'&&x.id!==journalId(focus)).sort((a,b)=>b.id.localeCompare(a.id));
+ if(!history.length)return;
+ const filter=check('Nur Tageszahl '+n),list=el('div','stack');
+ box(el('h3','','Andere Einträge'),filter,list);
+ function refresh(){
+  list.replaceChildren();
+  for(const x of history){
+   const d=x.id.slice(8),num=cycle(birth,d).t;
+   if(filter.control.checked&&num!==n)continue;
+   list.append(button(dateLabel(d)+' · '+num,()=>goDay(d,'Journal')),hint(x.body.slice(0,90)));
+  }
+  if(!list.childElementCount)list.append(hint('Bisher kein weiterer Eintrag mit dieser Tageszahl.'));
+ }
+ filter.control.onchange=refresh;refresh();
+}
+const modes={'Tagesblick':daily,'Monat':monthly,'Journal':journal,'Matcher':matcher,'Mein Kreis':circle,'Namen':names,'GG33':sources,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
 function renderCompass(){
  area.replaceChildren();$('modes').replaceChildren();
  if(!validBirth(birth)){
@@ -269,6 +356,7 @@ function renderCompass(){
  }
  modes[mode]();
 }
+window.addEventListener('hashchange',()=>{if(location.hash==='#kompass'&&['Journal','Monat'].includes(mode))renderCompass()});
 let last=today();
 function rollover(){const now=today();if(now!==last){if(focus===last&&mode==='Tagesblick'){focus=now;renderCompass()}last=now}}
 document.addEventListener('visibilitychange',rollover);setInterval(rollover,60000);
