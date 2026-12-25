@@ -54,7 +54,7 @@ function row(...nodes){const r=el('div','row');r.append(...nodes);return r}
 function input(label,type='date',value=''){
  const l=el('label','',label),i=el('input');i.type=type;i.value=value;
  if(type==='date'){i.min='1800-01-01';i.max='3999-12-31'}
- l.append(i);return Object.assign(l,{control:i});
+ l.append(i);return l;
 }
 function check(label,on=false){
  const l=input(label,'checkbox');l.className='check';l.control.checked=on;return l;
