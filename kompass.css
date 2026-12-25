@@ -30,3 +30,4 @@
 #reading .orbit button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .orbit .logged:after{content:'';position:absolute;top:3px;right:3px;border-radius:50%;width:5px;height:5px;background:#88dfc3}
 @media(max-width:400px){#reading .panel:has(.orbit){padding:9px}.orbit{gap:2px}}
+.cyclemonths{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:10px}#reading .cyclemonths button{padding:4px;font-size:14px}#reading details summary{padding:12px 0}#reading textarea{width:100%;min-width:0;font-size:16px}

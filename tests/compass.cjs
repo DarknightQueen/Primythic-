@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-const {animal,relation,cycle,rank,compareDates,letters,sun}=vm.runInNewContext(['library.js','kompass.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n'));
+const {animal,relation,cycle,rank,compareDates,letters,sun,numberDays,yearPath}=vm.runInNewContext(['library.js','kompass.js'].map(f=>fs.readFileSync(__dirname+'/../'+f,'utf8')).join('\n'));
 assert.equal(animal('2026-02-16'),5);
 assert.equal(animal('2026-02-17'),6);
 assert.equal(relation(10,4),'Gegenzeichen');
@@ -19,3 +19,10 @@ assert.equal(feb.length,29);
 assert(feb.every((x,i)=>!i||feb[i-1].score>=x.score));
 assert(feb.filter(x=>x.score>=4).every(x=>x.days.every(n=>[2,6].includes(1+(n-1)%9))));
 assert.equal(rank(b,'','2027-01-01','2027-01-31','Projekt starten',true,false,true).length,10);
+const mirror=numberDays(b,'2028-01-01',3,'both',false);
+assert(mirror.every(x=>x.t===3&&x.u===3));
+assert(numberDays(b,'2028-02-29',25,'raw',false)[0].d==='2028-02-29');
+assert(numberDays(b,'2028-01-01',11,'t',true).every(x=>[0,6].includes(new Date(x.d).getUTCDay())));
+assert.equal(yearPath(b,2027).length,9);
+assert.equal(yearPath(b,3999).length,1);
+assert.equal(yearPath(b,2027)[0].n,cycle(b,'2027-12-31').y);

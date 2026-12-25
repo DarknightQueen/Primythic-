@@ -62,7 +62,24 @@ function letters(s){
  }
  return [v+c,v,c];
 }
-if(typeof document==='undefined')return {cycle,rank,animal,relation,reduce,compareDates,letters,sun};
+function numberDays(b,start,target,kind,weekend){
+ const out=[],date=dateAtNoon(start);
+ for(let i=0;i<366;i++,date.setDate(date.getDate()+1)){
+  const d=dateKey(date);
+  if(d>'3999-12-31')break;
+  if(weekend&&![0,6].includes(date.getDay()))continue;
+  const {t,u}=cycle(b,d);
+  if(({t,u,both:t===u?t:0,raw:sum(d)})[kind]===target)out.push({d,t,u});
+ }
+ return out;
+}
+function yearPath(b,start){
+ return Array.from({length:Math.min(9,4000-start)},(_,i)=>{
+  const year=start+i,d=year+'-07-01';
+  return {year,n:cycle(b,d).y,z:animal(d)};
+ });
+}
+if(typeof document==='undefined')return {cycle,rank,animal,relation,reduce,compareDates,letters,sun,numberDays,yearPath};
 const today=()=>dateKey(new Date());
 const key='primythic-birthday';
 let birth='',focus=today(),mode='Tagesblick';
@@ -237,6 +254,7 @@ function matcher(){
  box(el('h2','','Kompatibilität'),a,b);area.append(out);update();
 }
 function names(){
+ compareNames();
  const name=input('Person, Marke oder Ort','text'),out=el('div','stack');
  name.control.maxLength=100;
  name.control.oninput=()=>{
@@ -343,7 +361,70 @@ function journal(){
  }
  filter.control.onchange=refresh;refresh();
 }
-const modes={'Tagesblick':daily,'Monat':monthly,'Journal':journal,'Matcher':matcher,'Mein Kreis':circle,'Namen':names,'GG33':sources,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
+function numberFinder(){
+ const from=input('Ab Datum','date',focus),target=input('Wunschzahl','number',String(lifeNumber(birth).number));
+ target.control.min=1;target.control.max=999999999;target.control.step=1;
+ const kind=el('select'),week=check('Nur Wochenenden'),out=el('div','stack');
+ kind.setAttribute('aria-label','Zahlenart');
+ for(const [k,label] of [['t','Persönlicher Tag'],['u','Welttag'],['both','Beide gleichzeitig'],['raw','Exakte Ziffernsumme']])kind.append(new Option(label,k));
+ function search(){
+  out.replaceChildren();
+  const n=Number(target.control.value),d=from.control.value;
+  if(!validDate(d)||!from.control.checkValidity()||!n||!target.control.checkValidity())return out.append(hint('Wähle ein Datum und eine positive ganze Zahl mit bis zu neun Ziffern.'));
+  const exact=kind.value==='raw',v=exact?n:reduce(n);
+  if(!exact)out.append(el('strong','gold',(v===n?'':n+' → ')+v+' · '+title(v)));
+  const hits=numberDays(birth,d,v,kind.value,week.control.checked);
+  out.append(hint(hits.length?'Gefundene Tage · '+hits.length:'Keine passenden Tage in diesem Zeitraum.'));
+  const list=el('div','stack');out.append(list);
+  let i=0;
+  const more=button('Weitere Tage',page);
+  function page(){
+   for(const x of hits.slice(i,i+8))list.append(button(dateLabel(x.d,{weekday:'short',day:'numeric',month:'short',year:'numeric'})+' · Du '+x.t+' · Welt '+x.u,()=>goDay(x.d,'Tagesblick')));
+   i+=8;more.hidden=i>=hits.length;
+  }
+  page();out.append(more);
+ }
+ box(el('h2','','Zahlenfinder'),hint('Suche ab deinem Startdatum bis zu 366 Tage. 11, 22 und 33 bleiben erhalten. Die exakte Summe zählt alle Ziffern des Datums ohne Reduktion.'),row(from,target),kind,week,out);
+ for(const c of [from.control,target.control,kind,week.control])c.oninput=search;
+ search();
+}
+function years(){
+ let start=Number(focus.slice(0,4));
+ const list=el('div','stack'),label=el('strong','gold');
+ const prev=iconButton('Neun Jahre zurück',()=>draw(start-9),'left'),next=iconButton('Neun Jahre weiter',()=>draw(start+9),'right');
+ box(el('h2','','Deine Jahreszyklen'),row(prev,label,next),hint('Dein persönliches Jahr beginnt hier im Januar. Das chinesische Zeichen gilt jeweils für den 1. Juli. Tippe auf ein Jahr für die Monatszahlen.'),button('Aktuelles Jahr',()=>draw(Number(today().slice(0,4)))),list);
+ function draw(y){
+  start=Math.max(1800,Math.min(3999,y));list.replaceChildren();
+  const path=yearPath(birth,start);
+  label.textContent=start+' bis '+path.at(-1).year;
+  prev.disabled=start===1800;next.disabled=start>=3991;
+  for(const {year,n,z} of path){
+   const card=el('details'),months=el('div','cyclemonths');
+   card.append(el('summary','',year+' · '+n+' · '+title(n)),hint((animals[z]||'?')+' · '+relation(animal(birth),z)));
+   for(let m=1;m<=12;m++){
+    const d=year+'-'+String(m).padStart(2,'0')+'-01';
+    months.append(button(dateLabel(d,{month:'short'})+' '+cycle(birth,d).m,()=>goDay(d,'Monat')));
+   }
+   card.append(months);card.open=year===start;list.append(card);
+  }
+ }
+ draw(start);
+}
+function compareNames(){
+ const l=el('label','','Namen vergleichen'),text=el('textarea'),out=el('div','stack');
+ text.rows=4;text.maxLength=800;text.placeholder='Ein Name pro Zeile';l.append(text);
+ const life=lifeNumber(birth).number;
+ text.oninput=()=>{
+  out.replaceChildren();
+  const lines=[...new Set(text.value.split(/\n/).map(x=>x.trim()).filter(Boolean))];
+  for(const name of lines){
+   const values=letters(name),n=reduce(values[0]);
+   out.append(el('strong','gold',name+(n===life?' · Deine Lebenszahl':'')),hint(n?'Ausdruck '+n+' · '+title(n)+' · Seele '+(reduce(values[1])||'∅')+' · Persönlichkeit '+(reduce(values[2])||'∅'):'Keine lateinischen Buchstaben'));
+  }
+ };
+ box(l,hint('Vergleiche Schreibweisen oder Firmennamen. ∅ bedeutet, dass passende Buchstaben fehlen.'),out);
+}
+const modes={'Tagesblick':daily,'Monat':monthly,'Jahre':years,'Zahlenfinder':numberFinder,'Journal':journal,'Matcher':matcher,'Mein Kreis':circle,'Namen':names,'GG33':sources,'Termine':finder,'Zeichen':compatibility,'Mode & Autos':styleGuide};
 function renderCompass(){
  area.replaceChildren();$('modes').replaceChildren();
  if(!validBirth(birth)){
