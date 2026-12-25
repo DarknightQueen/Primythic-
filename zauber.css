@@ -19,3 +19,14 @@
 .spellBar .primary{flex:1}
 .spellStatus{width:100%;text-align:center;margin-bottom:5px}
 @media(max-height:620px){.spellVerse{margin:9px 0;font-size:19px}.spellCopy h2{font-size:32px}.spellPage{padding-top:68px;padding-bottom:105px}}
+.spellTop{background:#080a08ec;border-radius:28px;padding-right:12px}
+.spellMenu{width:auto;min-width:0;max-width:60%;border:none;background:#151913;color:var(--gold);font-size:16px;padding:8px}
+.lesson:after{background:linear-gradient(#050505a8,transparent 12%,#060805cc 31%,#070807fa 82%)}
+.lesson .spellTheme{font-size:12px;letter-spacing:.06em;line-height:1.5}
+.lesson .spellCopy h2{font-size:clamp(26px,7.5vw,39px);overflow-wrap:anywhere}
+.lessonStep{font-size:clamp(15px,4vw,18px);line-height:1.42;margin:10px 0}
+.lessonLink{display:block;color:#ffda96;text-decoration:underline;margin:9px 0;font-size:14px}
+.spellBar{background:linear-gradient(transparent,#080907 28%);padding-top:8px}
+.lesson .spellCopy{background:#090b0966;border-radius:12px;padding:8px}
+.lesson .row{margin:6px 0}
+@media(max-height:710px){.lessonStep{font-size:14px;margin:6px 0}.lesson .spellCopy h2{font-size:26px}}
