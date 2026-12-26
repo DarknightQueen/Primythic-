@@ -1,0 +1,16 @@
+.night{width:min(100%,680px);margin:22px auto;display:grid;gap:16px;overflow-wrap:anywhere}
+.night>*{min-width:0}
+.nightCover{padding:clamp(18px,5vw,38px);border-radius:18px;background:linear-gradient(90deg,#080a0df7,#080a0d44),url(assets/seed4.webp) center 43%/cover}
+#frequenzen .nightCover{background-image:linear-gradient(90deg,#080a0df7,#080a0d44),url(assets/seed5.webp)}
+.nightCover h1{font:700 clamp(32px,7vw,50px) var(--serif);margin:8px 0 18px}
+.night a{color:var(--gold);text-decoration:underline}
+.nightRow,.nightCheck{display:flex;flex-wrap:wrap;align-items:center;gap:9px}
+.nightRow button{padding:8px 12px}
+.nightRow .spellLink{padding:10px 13px;font-size:15px}
+.night .stack{grid-template-columns:minmax(0,1fr)}
+.night .panel{min-width:0}
+.night details summary{cursor:pointer;font-size:18px;line-height:1.5}
+.night details p{white-space:pre-wrap;line-height:1.6;margin:14px 0}
+#toneVol{padding:0;accent-color:var(--gold)}
+#toneState{font-variant-numeric:tabular-nums;text-align:center;color:var(--gold)}
+#presets button[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}

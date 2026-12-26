@@ -70,7 +70,7 @@ function readLibrary() {
     const saved = localStorage.getItem(storageKey);
     if(saved!==null) data[key]=JSON.parse(saved);
   }
-  return validate({...data,version:2});
+  return validate({...data,version:3});
 }
 let state, available=true;
 try { state=readLibrary() }
@@ -401,7 +401,7 @@ function calculator() {
 }
 function download() {
   if(!available) return error('Die Daten konnten nicht geladen werden.');
-  const blob=new Blob([JSON.stringify({version:2,...state},null,2)],{type:'application/json'});
+  const blob=new Blob([JSON.stringify({version:3,...state},null,2)],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=el('a');a.href=url;a.download='primythic-'+dateKey(new Date())+'.json';
   document.body.append(a);a.click();a.remove();
@@ -410,7 +410,7 @@ function download() {
 function toolsMenu() {
   const stack=el('div','stack');
   stack.append(button('Lebenszahl berechnen',calculator),
-    el('p','hint','Die Sicherung enthält deine eigenen Beiträge, Favoriten, Sammlungen und Termine. Die Datei ist nicht verschlüsselt.'),
+    el('p','hint','Die Sicherung enthält deine eigenen Beiträge, Favoriten, Sammlungen, Träume und Termine. Die Datei ist nicht verschlüsselt.'),
     button('Sicherung herunterladen',download,'primary'),
     button('Sicherung importieren',()=>$('backup').click()),
     el('p','hint','Beim Import ergänzt Primythic deine Sammlung. Bestehende Einträge werden nicht überschrieben.'));
@@ -430,9 +430,9 @@ $('backup').onchange=async()=>{
   } finally { $('backup').value='' }
 };
 function render() {
-  renderCards();renderFolders();renderCalendar();
+  renderCards();renderFolders();renderCalendar();document.dispatchEvent(new Event('librarychange'));
 }
-const views=['kompass','entdecken','sammlungen','kalender'];
+const views=['traeume','frequenzen','kompass','entdecken','sammlungen','kalender'];
 function view() {
   const hash=location.hash.slice(1);
   const current=views.includes(hash)?hash:'entdecken';

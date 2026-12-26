@@ -1,7 +1,7 @@
 'use strict';
 const categories = ['Hexerei','Primal','Bewusstsein','Numerologie','Altes Wissen'];
-const keys = {own:'primythic-own',fav:'primythic-fav',folders:'primythic-folders',plans:'primythic-plans'};
-const blank = () => ({own:[],fav:[],folders:[],plans:[]});
+const keys = {dreams:'primythic-dreams',own:'primythic-own',fav:'primythic-fav',folders:'primythic-folders',plans:'primythic-plans'};
+const blank = () => ({dreams:[],own:[],fav:[],folders:[],plans:[]});
 const unique = arr => [...new Set(arr)];
 const isText = x => typeof x === 'string';
 const hasText = x => isText(x) && x.trim().length > 0;
@@ -62,9 +62,9 @@ function shiftedMonth(day,offset) {
 }
 function validate(data) {
   const invalid = () => {throw Error('Die Datei enthält keine gültige Primythic Sicherung.')};
-  if (!data || ![1,2].includes(data.version)) invalid();
-  const {own,fav,folders=[],plans=[]} = data;
-  if (![own,fav,folders,plans].every(Array.isArray)) invalid();
+  if (!data || ![1,2,3].includes(data.version)) invalid();
+  const {own,fav,folders=[],plans=[],dreams=[]} = data;
+  if (![own,fav,folders,plans,dreams].every(Array.isArray)) invalid();
   const entries = new Set(initial.map(x=>x.id));
   for (const x of own) {
     if (!x || !hasText(x.id) || entries.has(x.id) || !hasText(x.title) || !hasText(x.body) ||
@@ -81,11 +81,22 @@ function validate(data) {
   for (const p of plans) {
     if (!p || !validDate(p.day) || !hasText(p.id)) invalid();
   }
-  return {own,fav:unique(fav),folders:folders.map(f=>({...f,ids:unique(f.ids)})),plans};
+  const seen=new Set();
+  for(const d of dreams){
+    if(!d||!hasText(d.id)||seen.has(d.id)||!validDate(d.day)||!hasText(d.body)||!isText(d.title)||!isText(d.tags)||typeof d.lucid!=='boolean')invalid();
+    seen.add(d.id);
+  }
+  return {dreams,own,fav:unique(fav),folders:folders.map(f=>({...f,ids:unique(f.ids)})),plans};
 }
 function merge(current, imported) {
   const data = validate(imported);
   const result = structuredClone(current);
+  const archive=new Map(result.dreams.map(d=>[d.id,d]));
+  for(const d of data.dreams){
+    const old=archive.get(d.id);
+    if(!old)result.dreams.push(d);
+    else if(['day','body','title','tags','lucid'].some(k=>old[k]!==d[k]))throw Error('Ein Traum hat zwei verschiedene Fassungen. Die Sicherung wurde nicht importiert.');
+  }
   const known = new Map(result.own.map(x=>[x.id,x]));
   for (const x of data.own) {
     const prev = known.get(x.id);

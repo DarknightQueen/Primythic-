@@ -8,12 +8,14 @@
   <title>Primythic</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="entries.js"></script>
-  <script defer src="library.js"></script>
-  <script defer src="app.js?v=2"></script>
+  <script defer src="library.js?v=8"></script>
+  <script defer src="app.js?v=8"></script>
   <link rel="stylesheet" href="zauber.css?v=2">
   <script defer src="zauber.js?v=2"></script>
   <script defer src="kompass.js?v=5"></script>
   <link rel="stylesheet" href="kompass.css?v=5">
+  <script defer src="nacht.js?v=8"></script>
+  <link rel="stylesheet" href="nacht.css?v=8">
 </head>
 <body>
   <header>
@@ -32,6 +34,27 @@
     </div>
   </header>
   <main class="shell">
+    <section id="traeume" class="night" hidden>
+      <div class="nightCover"><p class="category">Primythic · Nachtbuch</p><h1>Meine Träume</h1>
+      <div class="nightRow"><button class="primary" id="dreamAdd">Traum notieren</button><a href="#frequenzen">Frequenzen ›</a></div></div>
+      <p class="hint">Nur in diesem Browser und in deiner unverschlüsselten Sicherung. Sichere deine Träume vor einem Gerätewechsel.</p>
+      <input type="search" id="dreamSearch" placeholder="Text oder Symbol suchen" aria-label="Träume durchsuchen">
+      <div class="nightRow"><label class="nightCheck"><input type="checkbox" id="lucidOnly"> Nur Klarträume</label><button id="dreamBackup">Sicherung</button></div>
+      <div id="dreamTags" class="nightRow"></div><div id="dreamList" class="stack"></div>
+    </section>
+    <section id="frequenzen" class="night" hidden>
+      <div class="nightCover"><p class="category">Primythic · Klang</p><h1>Frequenzen</h1><a href="#traeume">Zum Traumtagebuch ›</a></div>
+      <div class="panel stack">
+      <div class="nightRow" id="presets"></div>
+      <label>Grundton in Hz<input id="toneHz" type="number" min="40" max="1500" step="0.1" value="432"></label>
+      <label>Klang<select id="toneMode"><option value="0">Einzelton</option><option value="2">Binaural · 2 Hz</option><option value="4">Binaural · 4 Hz</option><option value="6">Binaural · 6 Hz</option><option value="8">Binaural · 8 Hz</option><option value="10">Binaural · 10 Hz</option></select></label>
+      <p class="hint" id="toneInfo"></p>
+      <label>Lautstärke <span id="volText"></span><input type="range" id="toneVol" min="0" max="100" value="12"></label>
+      <label>Abschalttimer<select id="toneTime"><option value="1">1 Minute</option><option value="5">5 Minuten</option><option value="10" selected>10 Minuten</option><option value="20">20 Minuten</option><option value="30">30 Minuten</option><option value="60">60 Minuten</option></select></label>
+      <button id="tonePlay" class="primary">Abspielen</button><p id="toneState" role="status">Bereit</p>
+      <p class="hint">Beginne mit leiser Gerätelautstärke. Für getrennte Töne links und rechts brauchst du Stereokopfhörer. Bei Unbehagen stoppen. Die Töne garantieren keine bestimmten Traumzustände.</p>
+      </div>
+    </section>
     <section id="kompass" hidden>
       <div class="headline row"><h1>Mein Kompass</h1><button id="profile">Profil</button></div>
       <p class="hint" id="signature"></p>
@@ -41,6 +64,7 @@
     <section id="entdecken">
       <div class="hero">
         <h1>Wissen entdecken</h1>
+        <div class="nightRow"><a href="#traeume" data-view="traeume" class="spellLink">☾ Träume</a><a href="#frequenzen" data-view="frequenzen" class="spellLink">♫ Frequenzen</a></div>
         <a href="#tutorials" class="spellLink">✧  Magische Tutorials  ›</a>
         <a href="#zauber" class="spellLink">✧  Zaubersprüche hören  ›</a>
         <div class="search">
